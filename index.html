@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="CBT Assistant - pendamping belajar dan simulasi CBT">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CBT Assistant</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--accent:#2563eb;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+body.dark{--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--muted:#a8b4c5;--line:#334155}
+header{background:#172554;color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+header small{opacity:.8}header h1{margin:5px 0;font-size:25px}.wrap{max-width:720px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 5px 18px #0f172a0b}
+h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:105px;resize:vertical}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:white;font-weight:650;font-size:15px;cursor:pointer}
+button.secondary{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.result{font-size:34px;font-weight:800;color:#16a34a}.muted{color:var(--muted);font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:#16a34a;width:0}
+#bot{position:fixed;right:18px;bottom:22px;width:58px;height:58px;border-radius:50%;font-size:23px;box-shadow:0 8px 25px #1d4ed855}
+#botPanel{display:none;position:fixed;right:15px;bottom:90px;width:min(330px,calc(100vw - 30px));z-index:5}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.notice{padding:11px;border-radius:12px;background:#eff6ff;color:#1e40af;font-size:13px}
+body.dark .notice{background:#172554;color:#bfdbfe}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>PENDAMPING BELAJAR & SIMULASI</small><h1>🤖 CBT ASSISTANT</h1><div>Latihan soal, pembahasan, dan estimasi nilai</div></div></header>
+<main class="wrap">
+<section class="card">
+<h2>Estimasi nilai latihan</h2>
+<div class="row">
+<div><label for="total">Jumlah soal</label><input id="total" type="number" min="1" value="40"></div>
+<div><label for="correct">Jawaban benar</label><input id="correct" type="number" min="0" value="34"></div>
+</div>
+<button id="calc" style="width:100%;margin-top:13px">Hitung estimasi nilai</button>
+<div id="scoreArea" class="hidden"><hr><div class="result" id="score">85/100</div><div class="bar"><span id="bar"></span></div><div id="detail" class="muted"></div></div>
+<p class="muted">Perhitungan latihan: (jawaban benar ÷ jumlah soal) × 100. Bukan nilai resmi dari aplikasi ujian.</p>
+</section>
+<section class="card">
+<h2>Latihan dan pembahasan soal</h2>
+<label for="subject">Mata pelajaran</label>
+<select id="subject"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>IPA</option><option>IPS</option><option> lainnya</option></select>
+<label for="question">Tulis atau tempel soal latihan</label>
+<textarea id="question" placeholder="Masukkan soal latihan di sini..."></textarea>
+<label for="choices">Pilihan jawaban (opsional)</label>
+<textarea id="choices" placeholder="A. ...&#10;B. ...&#10;C. ...&#10;D. ..."></textarea>
+<button id="explain" style="width:100%">Siapkan pembahasan</button>
+<div id="explainOut" class="muted" style="margin-top:12px">Soal akan disiapkan untuk dibahas. Fitur AI memerlukan layanan AI/backend yang dikonfigurasi oleh pengembang.</div>
+</section>
+<section class="card">
+<h2>Pengaturan</h2>
+<label for="theme">Tema aplikasi</label><select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select>
+<label for="size">Ukuran tombol bantuan</label><select id="size"><option value="58">Sedang</option><option value="48">Kecil</option><option value="68">Besar</option></select>
+<label for="side">Posisi tombol bantuan</label><select id="side"><option value="right">Kanan</option><option value="left">Kiri</option></select>
+<button class="secondary" id="save" style="width:100%;margin-top:12px">Simpan pengaturan</button>
+<p class="muted" id="saved"></p>
+</section>
+<div class="notice">Aplikasi ini untuk belajar dan simulasi. Aplikasi tidak membaca layar aplikasi CBT lain, tidak mengambil kunci jawaban tersembunyi, dan tidak mengirim jawaban ujian aktif.</div>
+</main>
+<div id="botPanel" class="card"><h2>Asisten belajar</h2><p class="muted">Masukkan soal latihan pada bagian “Latihan dan pembahasan soal” untuk menyiapkan pembahasannya.</p><button class="secondary" id="close" style="width:100%">Tutup</button></div>
+<button id="bot" aria-label="Buka asisten">🤖</button>
+<script>
+const $=id=>document.getElementById(id);
+$('calc').onclick=()=>{let t=Number($('total').value),c=Number($('correct').value);if(!Number.isInteger(t)||!Number.isInteger(c)||t<1||c<0||c>t){alert('Masukkan jumlah soal dan jawaban benar yang valid.');return}let s=Math.round(c/t*100);$('score').textContent=s+'/100';$('bar').style.width=s+'%';$('detail').textContent=`${c} benar dari ${t} soal · ${t-c} belum benar`;$('scoreArea').classList.remove('hidden')};
+$('explain').onclick=()=>{let q=$('question').value.trim();if(!q){alert('Masukkan soal latihan terlebih dahulu.');return}$('explainOut').textContent='Soal latihan tersimpan di kolom ini untuk diteruskan ke layanan AI. Versi awal ini belum terhubung ke API AI, jadi belum menghasilkan jawaban otomatis.'};
+$('bot').onclick=()=>{$('botPanel').style.display='block'};$('close').onclick=()=>{$('botPanel').style.display='none'};
+$('save').onclick=()=>{document.body.classList.toggle('dark',$('theme').value==='dark');let b=$('bot');b.style.width=$('size').value+'px';b.style.height=$('size').value+'px';b.style.left=$('side').value==='left'?'18px':'auto';b.style.right=$('side').value==='right'?'18px':'auto';$('saved').textContent='Pengaturan diterapkan.'};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
